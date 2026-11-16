@@ -1,8 +1,11 @@
+use alloc::sync::Arc;
 pub use context::TaskContext;
 pub use init::add_initproc;
 pub use manager::add_task;
 pub use processor::current_task;
 pub use processor::run_tasks;
+use init::INIT;
+
 use {
     control_block::Status::{Ready, Zombie},
     processor::{schedule, take_current_task, token},
@@ -18,11 +21,17 @@ mod switch;
 
 pub fn exit_current_and_run_next(code: i32) -> ! {
     let task = take_current_task().unwrap();
-    // task未drop, 稍后防泄漏
     let mut lock = task.inner.borrow_mut();
     lock.status = Zombie;
     lock.exit_code = code;
+    lock.memory_set.recycle_data_pages();
+    let mut children = core::mem::take(&mut lock.children);
+    for child in &children {
+        child.inner.borrow_mut().parent = Some(Arc::downgrade(&INIT));
+    }
     drop(lock);
+    INIT.inner.borrow_mut().children.append(&mut children);
+    drop(task);
     let mut cx = TaskContext::init();
     schedule(&mut cx as *mut _);
     unreachable!();

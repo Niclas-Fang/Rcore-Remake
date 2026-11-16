@@ -18,11 +18,11 @@ use alloc::{
 pub struct TaskControlBlockInner {
     pub status: Status,
     pub context: TaskContext,
-    memory_set: MemorySet,
+    pub memory_set: MemorySet,
     pub page_table_token: usize,
     pub trap_cx_ppn: PhyPageNum,
-    parent: Option<Weak<TaskControlBlock>>,
-    children: Vec<Arc<TaskControlBlock>>,
+    pub parent: Option<Weak<TaskControlBlock>>,
+    pub children: Vec<Arc<TaskControlBlock>>,
     pub exit_code: i32,
     base_size: usize,
 }

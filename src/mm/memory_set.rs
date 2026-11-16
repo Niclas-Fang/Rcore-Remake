@@ -204,6 +204,9 @@ impl MemorySet {
     pub fn translate(&self, vpn: VirtPageNum) -> Option<PhyPageNum> {
         self.page_table.translate(vpn)
     }
+    pub fn recycle_data_pages(&mut self) {
+        self.areas.clear();
+    }
     pub fn remap_trap_cx(&mut self, trap_cx_ppn: PhyPageNum) {
         self.page_table.unmap(VirtAddr(TRAP_CONTEXT).floor());
         self.page_table.map(
