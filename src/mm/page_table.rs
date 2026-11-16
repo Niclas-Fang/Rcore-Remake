@@ -178,3 +178,8 @@ pub fn buffer_from_path(token: usize, ptr: *const u8, len: usize) -> Vec<&'stati
     }
     v
 }
+pub fn refmut_from_path<T>(token: usize, ptr: *const T) -> &'static mut T {
+    let page_table = PageTable::from_token(token);
+    let path = page_table.translate_va(VirtAddr(ptr as usize)).unwrap().0 as *mut T;
+    unsafe { return path.as_mut_unchecked() };
+}
