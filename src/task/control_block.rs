@@ -6,7 +6,7 @@ use crate::{
     config::{TRAP_CONTEXT, USER_BASE_VA},
     mm::{MemorySet, PhyPageNum, VirtAddr, kernel_satp, remap_trap_context},
     sync_refcell::SyncRefCell,
-    task::pid::pid_alloc,
+    task::{control_block::Status::Zombie, pid::pid_alloc},
     trap::{TrapContext, trap_handler},
 };
 use alloc::vec;
@@ -132,5 +132,8 @@ impl TaskControlBlock {
         inner.trap_cx_ppn = trap_cx_ppn;
         inner.page_table_token = page_table_token;
         inner.memory_set = memory_set;
+    }
+    pub fn is_zombie(&self) -> bool {
+        self.inner.borrow().status == Zombie
     }
 }
