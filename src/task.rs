@@ -1,10 +1,10 @@
 use alloc::sync::Arc;
 pub use context::TaskContext;
+use init::INIT;
 pub use init::add_initproc;
 pub use manager::add_task;
 pub use processor::current_task;
 pub use processor::run_tasks;
-use init::INIT;
 
 use {
     control_block::Status::{Ready, Zombie},
