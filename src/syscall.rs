@@ -2,7 +2,8 @@ mod fd;
 mod process;
 
 use crate::config::{
-    SYS_EXEC, SYS_EXIT, SYS_FORK, SYS_GET_TIME, SYS_READ, SYS_WAITPID, SYS_WRITE, SYS_YIELD,
+    SYS_EXEC, SYS_EXIT, SYS_FORK, SYS_GET_TIME, SYS_GETPID, SYS_READ, SYS_WAITPID, SYS_WRITE,
+    SYS_YIELD,
 };
 
 pub fn sys_call(which: usize, args: [usize; 3]) -> usize {
@@ -15,6 +16,7 @@ pub fn sys_call(which: usize, args: [usize; 3]) -> usize {
         SYS_EXEC => process::sys_exec(args[0]) as usize,
         SYS_READ => fd::sys_read(args[0], args[1] as *const u8, args[2]) as usize,
         SYS_WAITPID => process::sys_waitpid(args[0] as isize, args[1] as *mut i32) as usize,
+        SYS_GETPID => process::sys_getpid() as usize,
         _ => {
             panic!("Unsupported sys_call");
         }

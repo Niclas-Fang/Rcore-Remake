@@ -69,3 +69,7 @@ pub fn sys_waitpid(pid: isize, exit_code: *mut i32) -> isize {
     *bufs = child.inner.borrow().exit_code;
     child.pid.0 as isize
 }
+
+pub fn sys_getpid() -> isize {
+    current_task().map(|x| x.pid.0 as isize).unwrap_or(-1)
+}
