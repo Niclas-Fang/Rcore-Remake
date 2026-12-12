@@ -37,6 +37,7 @@ pub const SYS_FORK: usize = 220;
 pub const SYS_EXEC: usize = 221;
 pub const SYS_WAITPID: usize = 260;
 pub const SYS_GETPID: usize = 172;
+pub const SYS_CLOSE: usize = 57;
 
 pub const STD_OUTPUT: usize = 1;
 pub const STD_INPUT: usize = 0;
