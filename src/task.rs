@@ -25,6 +25,7 @@ pub fn exit_current_and_run_next(code: i32) -> ! {
     lock.status = Zombie;
     lock.exit_code = code;
     lock.memory_set.recycle_data_pages();
+    lock.fd_table.clear();
     let mut children = core::mem::take(&mut lock.children);
     for child in &children {
         child.inner.borrow_mut().parent = Some(Arc::downgrade(&INIT));

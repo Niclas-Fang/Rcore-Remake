@@ -5,6 +5,7 @@
 
 mod config;
 mod console;
+mod fs;
 mod lang_items;
 mod link_app;
 mod loader;

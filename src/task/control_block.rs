@@ -4,6 +4,7 @@ use super::{
 };
 use crate::{
     config::{TRAP_CONTEXT, USER_BASE_VA},
+    fs::{File, Stdin, Stdout},
     mm::{MemorySet, PhyPageNum, VirtAddr, kernel_satp, remap_trap_context},
     sync_refcell::SyncRefCell,
     task::{control_block::Status::Zombie, pid::pid_alloc},
@@ -24,6 +25,7 @@ pub struct TaskControlBlockInner {
     pub parent: Option<Weak<TaskControlBlock>>,
     pub children: Vec<Arc<TaskControlBlock>>,
     pub exit_code: i32,
+    pub fd_table: Vec<Option<Arc<dyn File>>>,
     base_size: usize,
 }
 pub struct TaskControlBlock {
@@ -55,6 +57,11 @@ impl TaskControlBlock {
             parent: None,
             children: vec![],
             base_size: USER_BASE_VA,
+            fd_table: vec![
+                Some(Arc::new(Stdin)),
+                Some(Arc::new(Stdout)),
+                Some(Arc::new(Stdout)),
+            ],
             exit_code: 0,
         };
         let cx_ptr = task_inner.trap_cx_ppn.get_bytes_array().as_mut_ptr() as *mut TrapContext;
@@ -96,6 +103,7 @@ impl TaskControlBlock {
             trap_cx_ppn,
             children: vec![],
             exit_code: 0,
+            fd_table: self.inner.borrow().fd_table.clone(),
             base_size: USER_BASE_VA,
         };
         let child = unsafe {
@@ -135,5 +143,24 @@ impl TaskControlBlock {
     }
     pub fn is_zombie(&self) -> bool {
         self.inner.borrow().status == Zombie
+    }
+    pub fn close_fd(&self, fd: usize) -> isize {
+        let mut lock = self.inner.borrow_mut();
+        let Some(fd) = lock.fd_table.get_mut(fd) else {
+            return -1;
+        };
+        let Some(_) = fd.take() else {
+            return -1;
+        };
+        0
+    }
+    pub fn alloc_fd(&self) -> usize {
+        let mut lock = self.inner.borrow_mut();
+        let fd_table = &mut lock.fd_table;
+        let Some(idx) = fd_table.iter().position(|x| x.is_none()) else {
+            fd_table.push(None);
+            return fd_table.len() - 1;
+        };
+        idx
     }
 }
