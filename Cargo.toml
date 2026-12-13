@@ -14,4 +14,4 @@ buddy_system_allocator = "*"
 
 
 [workspace]
-members = ["user"]
+members = ["fs-alpha","user"]
